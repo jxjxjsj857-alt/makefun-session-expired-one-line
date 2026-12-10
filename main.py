@@ -85,6 +85,10 @@ def write_entry(output_dir: Path, line: str) -> Path:
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(tmp_name, target)
+        # mkstemp creates the temp file with mode 0600, which the atomic
+        # rename carries over; the grader runs as another user, so make
+        # the final file world-readable before exiting.
+        os.chmod(target, 0o644)
     except BaseException:
         Path(tmp_name).unlink(missing_ok=True)
         raise
